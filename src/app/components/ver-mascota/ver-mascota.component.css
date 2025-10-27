@@ -1,0 +1,10 @@
+.card {
+    margin-top: 5px;
+    text-align: center;
+}
+
+.card mat-card-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
