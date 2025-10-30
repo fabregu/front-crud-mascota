@@ -15,11 +15,6 @@ import { SpinnerComponent } from "../../shared/spinner/spinner.component";
 import { NgIf } from "@angular/common"; 
 import { MascotaService } from '../../services/mascota.service';
 
-const listaMascotas: Mascota[] = [
-  {nombre: 'Ciro', edad: 3, raza: 'Golden Retriever', color: 'Dorado', peso: 17},
-  {nombre: 'Firulais', edad: 5, raza: 'Chihuahua', color: 'Negro', peso: 10},
-];
-
 @Component({
   selector: 'app-listar-mascota',
   standalone: true,
@@ -42,7 +37,7 @@ const listaMascotas: Mascota[] = [
 })
 export class ListarMascotaComponent implements AfterViewInit {
   displayedColumns: string[] = ['nombre', 'edad', 'raza', 'color', 'peso', 'acciones'];
-  dataSource = new MatTableDataSource<Mascota>(listaMascotas);
+  dataSource = new MatTableDataSource<Mascota>();
   loading = false;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -57,7 +52,9 @@ export class ListarMascotaComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
-    this.paginator._intl.itemsPerPageLabel = 'Items por página';
+    if(this.dataSource.data.length > 0) {
+      this.paginator._intl.itemsPerPageLabel = 'Items por página';
+    }
   }
 
   applyFilter(event: Event) {
@@ -70,19 +67,28 @@ export class ListarMascotaComponent implements AfterViewInit {
   }
 
   getmascotas() {
+    this.loading = true;
     this._mascotaService.getMascotas().subscribe(data => {
-      console.log(data)
+      this.loading = false;
+      this.dataSource.data = data;
+    }, error => {
+      this.loading = false;
+      alert('Error inesperado');
     });
   }
 
-  eliminar() {
+  eliminar(id: number) {
     this.loading = true;
-    setTimeout(() => {
+    this._mascotaService.deleteMascota(id).subscribe(() => {
+      this.mensajeExito();
       this.loading = false;
-      this._snackBar.open('Mascota eliminada', '' , {
-        duration: 3000,
-        horizontalPosition: 'right'
-      });
-    }, 3000);
+      this.getmascotas();
+    });  
+  }
+  mensajeExito() {
+    this._snackBar.open('Mascota eliminada', '' , {
+      duration: 3000,
+      horizontalPosition: 'right'
+    });
   }
 }
