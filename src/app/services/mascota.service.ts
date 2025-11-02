@@ -20,6 +20,14 @@ export class MascotaService {
     return this.http.get<Mascota>(this.appUrl + this.apiUrl + id);
   }
 
+  addMascota(mascota: Mascota): Observable<Mascota> {
+    return this.http.post<Mascota>(this.appUrl + this.apiUrl, mascota);
+  }
+
+  updateMascota(id: number, mascota: Mascota): Observable<void> {
+    return this.http.put<void>(this.appUrl + this.apiUrl + id, mascota);
+  }
+  
   deleteMascota(id: number): Observable<void> {
     return this.http.delete<void>(this.appUrl + this.apiUrl + id);
   }

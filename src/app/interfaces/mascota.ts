@@ -1,8 +1,8 @@
 export interface Mascota {
     id?: number;
     nombre: string;
-    edad: number;
+    edad: string;
     raza: string;
     color: string;
-    peso: number;
+    peso: string;
 }

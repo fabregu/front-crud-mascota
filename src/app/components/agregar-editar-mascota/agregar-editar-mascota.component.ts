@@ -6,10 +6,12 @@ import {MatGridListModule} from '@angular/material/grid-list';
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from '@angular/material/input';
 import {MatButtonModule} from '@angular/material/button';
-import { RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Mascota } from '../../interfaces/mascota';
+import { MascotaService } from '../../services/mascota.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-agregar-editar-mascota',
@@ -31,8 +33,17 @@ import { Mascota } from '../../interfaces/mascota';
 export class AgregarEditarMascotaComponent {
   loading: boolean = false;
   form: FormGroup;
+  id: number;
 
-  constructor(private fb: FormBuilder) {
+  operacion: string = 'Agregar';
+
+  constructor(
+    private fb: FormBuilder, 
+    private _mascotaService: MascotaService,
+    private _snackBar: MatSnackBar,
+    private router: Router,
+    private aRoute: ActivatedRoute
+  ) {
     this.form = this.fb.group({
       nombre: ['', Validators.required],
       raza: ['', Validators.required],
@@ -40,9 +51,35 @@ export class AgregarEditarMascotaComponent {
       edad: ['', Validators.required],
       peso: ['', Validators.required]
     });
+
+    this.id = Number(this.aRoute.snapshot.paramMap.get('id'));
+    console.log(this.id);
   }
 
-  agregarMascota() {      
+  ngOnInit(): void {
+    if(this.id != 0) {
+      this.operacion = 'Editar';
+      this.obtenerMascota(this.id);
+    }
+  }
+
+  obtenerMascota(id: number) {
+    this.loading = true;
+    this._mascotaService.getMascotaById(id).subscribe( data => {
+      console.log(data);
+      this.form.patchValue({        
+        nombre: data.nombre,
+        raza: data.raza,
+        color: data.color,
+        edad: data.edad,
+        peso: data.peso
+      }
+      );
+      this.loading = false;
+    });
+  }
+
+  guardarMascota() {      
     const mascota: Mascota = {
       nombre: this.form.value.nombre,
       raza: this.form.value.raza,
@@ -50,6 +87,36 @@ export class AgregarEditarMascotaComponent {
       edad: this.form.value.edad,
       peso: this.form.value.peso
     }
-    console.log(mascota)
+
+    if(this.id != 0) {
+      mascota.id = this.id;
+      this.editarMascota(this.id, mascota);
+    } else {
+      this.agregarMascota(mascota);
+    }   
+  }
+
+  agregarMascota(mascota: Mascota) {
+    this._mascotaService.addMascota(mascota).subscribe(data => {
+      console.log(data);
+      this.mensajeExito('registrada');
+      this.router.navigate(['listar-mascota']);
+    })
+  }
+
+  editarMascota(id: number, mascota: Mascota) {
+    this.loading = true;
+    this._mascotaService.updateMascota(id, mascota).subscribe(() => {
+      this.loading = false;
+      this.mensajeExito('actualizada');
+      this.router.navigate(['/listar-mascota']);
+    });
+  }
+
+  mensajeExito(texto: string) {
+    this._snackBar.open(`Mascota ${texto}`, '' , {
+      duration: 3000,
+      horizontalPosition: 'right'
+    });
   }
 }

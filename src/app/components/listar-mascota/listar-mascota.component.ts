@@ -85,6 +85,7 @@ export class ListarMascotaComponent implements AfterViewInit {
       this.getmascotas();
     });  
   }
+  
   mensajeExito() {
     this._snackBar.open('Mascota eliminada', '' , {
       duration: 3000,
